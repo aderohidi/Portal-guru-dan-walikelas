@@ -87,23 +87,54 @@
 
     /* Print styling for A4 / F4 (Folio) */
     @media print {
+      html, body {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+      }
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
       #printArea {
         position: absolute;
         left: 0;
         top: 0;
-        width: 100%;
-        background: #ffffff !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: transparent !important;
         color: #000000 !important;
         box-shadow: none !important;
         border: none !important;
         padding: 0 !important;
         margin: 0 !important;
+        box-sizing: border-box !important;
       }
       .no-print { display: none !important; }
-      table { border-collapse: collapse !important; width: 100% !important; }
-      th, td { border: 1px solid #334155 !important; padding: 4px 6px !important; font-size: 10pt !important; }
+      table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        table-layout: fixed !important;
+        word-wrap: break-word !important;
+        overflow-wrap: anywhere !important;
+      }
+      th, td {
+        border: 1px solid #334155 !important;
+        padding: 3px 4px !important;
+        font-size: 7.5pt !important;
+        line-height: 1.2 !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+        white-space: normal !important;
+      }
+      thead {
+        display: table-header-group !important;
+      }
+      tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
       .badge-print {
         border: none !important;
         background: transparent !important;
@@ -111,6 +142,104 @@
         font-weight: 700 !important;
         padding: 0 !important;
       }
+      .print-page-sheet {
+        page-break-after: always !important;
+        break-after: page !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 6mm 7mm !important;
+        min-height: auto !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+      }
+      .print-page-sheet.is-portrait table th,
+      .print-page-sheet.is-portrait table td {
+        font-size: 6.8pt !important;
+        padding: 2px 2px !important;
+        line-height: 1.15 !important;
+      }
+      .print-page-sheet.is-portrait .kop-divider {
+        margin: 6px 0 8px 0 !important;
+      }
+      .print-page-sheet:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .print-page-watermark {
+        display: flex !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .print-page-badge {
+        display: none !important;
+      }
+      .cover-sheet-frame {
+        border-width: 3px !important;
+        padding: 10mm 10mm !important;
+        border-radius: 0 !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+    }
+
+    /* Styling lembar halaman pratinjau agar pembatas & watermark tiap kertas terlihat jelas */
+    .print-page-sheet {
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    .print-page-sheet:last-child {
+      margin-bottom: 0;
+    }
+    /* Penyesuaian tinggi & tata letak cover otomatis berdasarkan kertas A4/F4 & orientasi */
+    .cover-sheet-frame {
+      box-sizing: border-box;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      border: 4px double #1e293b;
+      border-radius: 6px;
+      padding: 36px 28px;
+    }
+    .cover-a4-portrait .cover-sheet-frame { min-height: 262mm; padding: 18mm 14mm; }
+    .cover-f4-portrait .cover-sheet-frame { min-height: 294mm; padding: 20mm 14mm; }
+    .cover-a4-landscape .cover-sheet-frame { min-height: 176mm; padding: 12mm 16mm; }
+    .cover-f4-landscape .cover-sheet-frame { min-height: 182mm; padding: 12mm 16mm; }
+    .cover-a4-landscape .cover-logo-img,
+    .cover-f4-landscape .cover-logo-img {
+      width: 135px !important;
+      height: 135px !important;
+    }
+    .cover-a4-portrait .cover-logo-img {
+      width: 195px !important;
+      height: 195px !important;
+    }
+    .cover-f4-portrait .cover-logo-img {
+      width: 220px !important;
+      height: 220px !important;
+    }
+    .print-page-watermark {
+      pointer-events: none;
+      user-select: none;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 0;
     }
 
     /* Dynamic page size injected via JS style tag */
@@ -813,6 +942,8 @@
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-500 mb-1">Jenis Laporan</label>
                   <select id="lapJenis" onchange="renderLaporanPreview()" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50">
+                    <option value="semua">Seluruh Laporan (Cetak Semua)</option>
+                    <option value="cover">Cover Laporan</option>
                     <option value="nilai">Daftar Nilai & Nilai Akhir Rapor</option>
                     <option value="presentasi">Penilaian Presentasi & Diskusi</option>
                     <option value="absensi">Rekap Absensi Bulanan/Semester</option>
@@ -843,6 +974,20 @@
                     <option value="portrait">Portrait</option>
                   </select>
                 </div>
+                <div class="flex flex-wrap items-end gap-2.5 pl-2 border-l border-slate-200">
+                  <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 pb-2 cursor-pointer select-none">
+                    <input id="lapWatermarkEnabled" type="checkbox" onchange="updateWatermarkPreview()" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                    <span>Cap Air Logo</span>
+                  </label>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Transparansi: <span id="lapWatermarkOpacityVal" class="text-brand-700">12%</span></label>
+                    <input id="lapWatermarkOpacity" type="range" min="3" max="45" value="12" oninput="updateWatermarkPreview()" class="w-24 accent-brand-600 cursor-pointer" />
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Ukuran: <span id="lapWatermarkSizeVal" class="text-brand-700">340px</span></label>
+                    <input id="lapWatermarkSize" type="range" min="150" max="600" step="10" value="340" oninput="updateWatermarkPreview()" class="w-24 accent-brand-600 cursor-pointer" />
+                  </div>
+                </div>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button id="toggleEditLaporanBtn" onclick="toggleEditLaporan()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
@@ -863,33 +1008,66 @@
 
           <!-- Printable Preview Sheet -->
           <div class="overflow-x-auto pb-4">
-            <div id="printArea" class="bg-white rounded-xl shadow-md border border-slate-200 p-8 mx-auto max-w-[1120px] text-slate-900">
-              <!-- Kop Laporan 4 Baris -->
-              <div class="flex items-center gap-4">
-                <div class="w-20 h-20 shrink-0 flex items-center justify-center">
-                  <img id="kopLogoPreview" src="" alt="Logo Sekolah" class="w-full h-full object-contain" />
+            <!-- Panel Edit Cover Laporan (otomatis tampil saat memilih Cover atau Seluruh Laporan) -->
+            <div id="coverEditorPanel" class="hidden no-print mb-4 mx-auto max-w-[1120px] bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-pen-to-square text-brand-600"></i> Edit Teks Cover Laporan (Otomatis Tersimpan)
                 </div>
-                <div class="flex-1 text-center leading-tight">
-                  <div id="kopLine1Preview" class="text-base sm:text-lg font-extrabold tracking-wide uppercase">LAPORAN WALI KELAS / GURU MATA PELAJARAN</div>
-                  <div id="kopLine2Preview" class="text-sm sm:text-base font-bold">SMK BPS&K 2 Jakarta</div>
-                  <div id="kopLine3Preview" class="text-xs sm:text-sm font-semibold">Tahun Pelajaran 2026 - 2027</div>
-                  <div id="kopLine4Preview" class="text-[11px] sm:text-xs text-slate-600">Jl. Bekasi Timur Raya No. 12, Jakarta Timur</div>
-                </div>
+                <button type="button" onclick="resetCoverFields()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                  Kembalikan Default
+                </button>
               </div>
-              <div class="kop-divider"></div>
-              <div id="printReportBody" class="min-h-[180px]"></div>
-              <!-- Blok Tanda Tangan -->
-              <div class="mt-10 flex justify-end">
-                <div class="w-64 text-center text-xs leading-relaxed">
-                  <div id="sigDatePlace">Jakarta, 2026</div>
-                  <div id="sigJabatanPreview" class="font-semibold mb-1">Guru Mata Pelajaran / Wali Kelas</div>
-                  <div class="h-16 flex items-center justify-center my-1">
-                    <img id="sigImagePreview" src="" alt="TTD" class="max-h-16 object-contain hidden" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Baris 1 (Judul Cover)</label>
+                  <input id="covLine1" type="text" oninput="updateCoverField('coverLine1', this.value)" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Baris 2 (Nama Sekolah Atas)</label>
+                  <input id="covLine2" type="text" oninput="updateCoverField('coverLine2', this.value)" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Baris 3 (Tahun Pelajaran)</label>
+                  <input id="covLine3" type="text" oninput="updateCoverField('coverLine3', this.value)" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama Guru</label>
+                  <input id="covGuru" type="text" oninput="updateCoverField('coverGuru', this.value)" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Wali Kelas</label>
+                  <input id="covWali" type="text" oninput="updateCoverField('coverWali', this.value)" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama Sekolah (Bawah)</label>
+                  <input id="covSekolahBawah" type="text" oninput="updateCoverField('coverSekolahBawah', this.value)" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3">
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Alamat Sekolah (Bawah)</label>
+                  <input id="covAlamatBawah" type="text" oninput="updateCoverField('coverAlamatBawah', this.value)" class="w-full px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+                </div>
+                <div class="sm:col-span-2 lg:col-span-3 pt-2 border-t border-slate-100 flex flex-wrap items-center gap-4">
+                  <div class="flex items-center gap-2">
+                    <label class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">Ukuran Logo Cover: <span id="covLogoSizeVal" class="text-brand-700 font-bold">200px</span></label>
+                    <input id="covLogoSize" type="range" min="80" max="420" step="5" value="200" oninput="updateCoverLogoSize(this.value)" class="w-36 accent-brand-600 cursor-pointer" />
                   </div>
-                  <div id="sigNamaPreview" class="font-bold underline">Drs. Ahmad Hidayat, M.Pd.</div>
-                  <div id="sigNipPreview" class="text-[11px]">NIP/NUPTK: -</div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 cursor-pointer transition">
+                      <i class="fa-solid fa-image"></i> Ganti Logo Cover
+                      <input type="file" accept="image/*" onchange="uploadCoverLogo(event)" class="hidden" />
+                    </label>
+                    <button type="button" onclick="resetCoverLogo()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                      Pakai Logo Sekolah
+                    </button>
+                  </div>
                 </div>
               </div>
+            </div>
+
+            <!-- Area Pratinjau Cetak (A4 / F4) -->
+            <div id="printArea" class="mx-auto max-w-[1120px]">
+              <div id="printReportBody"></div>
             </div>
           </div>
         </section>
@@ -897,175 +1075,183 @@
         <!-- ================= 9. PENGATURAN & KOP ================= -->
         <section id="tab-pengaturan" class="tab-section hidden fade-in space-y-6">
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Pengaturan Umum & Kop 4 Baris -->
+            <!-- Pengaturan Umum & Kop Surat -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-              <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-2">
-                <i class="fa-solid fa-file-lines text-brand-600 mr-1.5"></i> Pengaturan Global & Kop Laporan (4 Baris)
-              </h2>
-              <div class="grid grid-cols-2 gap-3">
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h2 class="text-base font-bold text-slate-800">Pengaturan Umum &amp; Kop Surat</h2>
+                  <p class="text-xs text-slate-500">Data identitas sekolah, KKM, dan kop resmi laporan cetak.</p>
+                </div>
+                <button onclick="saveGlobalSettings()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Pelajaran</label>
-                  <input id="setTahun" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+                  <input id="setTahun" type="text" placeholder="2026 - 2027" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">KKM / Batas Ketuntasan</label>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">KKM (Batas Tuntas)</label>
                   <input id="setKKM" type="number" min="0" max="100" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
                 </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Kop Garis 1 (Judul Laporan)</label>
-                <input id="setKop1" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+
+              <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kop Baris 1 (Judul Atas)</label>
+                  <input id="setKop1" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kop Baris 2 (Nama Sekolah)</label>
+                  <input id="setKop2" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kop Baris 3 (Otomatis Tahun Pelajaran)</label>
+                  <input id="setKop3" type="text" readonly class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-100 text-slate-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kop Baris 4 (Alamat Sekolah)</label>
+                  <input id="setKop4" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Kop Garis 2 (Nama Sekolah)</label>
-                <input id="setKop2" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Kop Garis 3 (Otomatis terhubung Tahun Pelajaran)</label>
-                <input id="setKop3" type="text" readonly class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-100 text-slate-500" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Kop Garis 4 (Alamat Sekolah)</label>
-                <input id="setKop4" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-500 focus:outline-none" />
-              </div>
-              <div class="pt-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-2">Logo Sekolah</label>
-                <div class="flex items-center gap-4">
-                  <div class="w-16 h-16 rounded-xl border border-slate-200 bg-slate-50 p-1 flex items-center justify-center overflow-hidden">
-                    <img id="setLogoPreview" src="" alt="Preview Logo" class="w-full h-full object-contain" />
-                  </div>
+
+              <!-- Logo Sekolah -->
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-4">
+                <div class="w-20 h-20 rounded-2xl border border-slate-200 bg-slate-50 p-1.5 flex items-center justify-center overflow-hidden shrink-0">
+                  <img id="setLogoPreview" src="" alt="Logo Sekolah" class="w-full h-full object-contain" />
+                </div>
+                <div class="space-y-2">
+                  <div class="text-xs font-semibold text-slate-700">Logo Sekolah (Kop, Sidebar &amp; Watermark)</div>
                   <div class="flex flex-wrap gap-2">
-                    <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 cursor-pointer transition">
-                      <i class="fa-solid fa-upload mr-1"></i> Ganti Logo
+                    <label class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 cursor-pointer transition">
+                      <i class="fa-solid fa-upload mr-1"></i> Unggah Logo
                       <input type="file" accept="image/*" onchange="uploadSchoolLogo(event)" class="hidden" />
                     </label>
-                    <button onclick="resetSchoolLogo()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-                      Reset Logo
+                    <button type="button" onclick="resetSchoolLogo()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                      Reset Default
                     </button>
                   </div>
                 </div>
               </div>
-              <button onclick="saveGlobalSettings()" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow transition">
-                <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan Pengaturan Kop & Global
-              </button>
             </div>
 
-            <!-- Tanda Tangan Digital Guru / Wali Kelas -->
+            <!-- Identitas Guru & Tanda Tangan Digital -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
-              <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-2">
-                <i class="fa-solid fa-signature text-brand-600 mr-1.5"></i> Tanda Tangan Digital Guru / Wali Kelas
-              </h2>
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div>
+                  <h2 class="text-base font-bold text-slate-800">Penandatangan Laporan & Tanda Tangan</h2>
+                  <p class="text-xs text-slate-500">Data guru/wali kelas yang muncul di bagian bawah dokumen cetak.</p>
+                </div>
+                <button onclick="saveGlobalSettings()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
+                  <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan
+                </button>
+              </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Guru / Wali Kelas</label>
                   <input id="setGuruNama" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
                 </div>
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">NIP / NUPTK</label>
                   <input id="setGuruNip" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
                 </div>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan</label>
                   <input id="setGuruJabatan" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
                 </div>
                 <div>
-                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kota Tanda Tangan</label>
-                  <input id="setGuruKota" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Kota</label>
+                  <input id="setGuruKota" type="text" placeholder="Jakarta" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
                 </div>
               </div>
 
-              <!-- Canvas Sign -->
-              <div>
-                <div class="flex items-center justify-between mb-1">
-                  <label class="text-xs font-semibold text-slate-600">Gambar Tanda Tangan Langsung (Mouse / Touch)</label>
-                  <button onclick="clearSignatureCanvas()" class="text-xs text-rose-600 hover:underline font-medium">Bersihkan Kanvas</button>
+              <!-- Canvas Tanda Tangan -->
+              <div class="pt-2 border-t border-slate-100 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-semibold text-slate-600">Tanda Tangan Digital (Gambar Langsung atau Unggah)</label>
+                  <button onclick="clearSignatureCanvas()" class="text-xs font-semibold text-rose-600 hover:underline">Bersihkan Kanvas</button>
                 </div>
-                <canvas id="sigCanvas" width="460" height="150" class="w-full h-36 border-2 border-dashed border-slate-300 rounded-xl bg-white"></canvas>
-                <div class="flex flex-wrap gap-2 mt-2.5">
-                  <button onclick="saveSignatureFromCanvas()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition">
-                    <i class="fa-solid fa-check mr-1"></i> Simpan Tanda Tangan Kanvas
+                <div class="rounded-xl border border-slate-300 bg-white overflow-hidden">
+                  <canvas id="sigCanvas" width="460" height="140" class="w-full h-36 block"></canvas>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button onclick="saveSignatureFromCanvas()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                    <i class="fa-solid fa-signature mr-1"></i> Simpan TTD Kanvas
                   </button>
-                  <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 cursor-pointer transition">
-                    <i class="fa-solid fa-image mr-1"></i> Upload Gambar TTD
+                  <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 cursor-pointer transition">
+                    <i class="fa-solid fa-image mr-1"></i> Unggah Gambar TTD
                     <input type="file" accept="image/*" onchange="uploadSignatureImage(event)" class="hidden" />
                   </label>
-                  <button onclick="removeSavedSignature()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition">
+                  <button onclick="removeSavedSignature()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
                     Hapus TTD
                   </button>
                 </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                  <span class="text-xs font-semibold text-slate-500">TTD Tersimpan:</span>
+                  <img id="setSigSavedPreview" src="" alt="TTD Tersimpan" class="hidden max-h-12 object-contain" />
+                  <span id="setSigEmptyLabel" class="text-xs text-slate-400 italic">Belum ada tanda tangan tersimpan.</span>
+                </div>
               </div>
+            </div>
+          </div>
 
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
-                <span class="text-xs font-semibold text-slate-500">TTD Tersimpan:</span>
-                <img id="setSigSavedPreview" src="" alt="TTD Tersimpan" class="h-12 object-contain hidden" />
-                <span id="setSigEmptyLabel" class="text-xs text-slate-400 italic">Belum ada tanda tangan</span>
+          <!-- Keamanan Akun Login & Backup/Restore -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Akun Login -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+              <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-2">Keamanan Akun Login</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Username Admin</label>
+                  <input id="setAdminUser" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Password Admin Baru</label>
+                  <input id="setAdminPass" type="password" placeholder="Kosongkan jika tetap" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
+                </div>
               </div>
-
-              <button onclick="saveGlobalSettings()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm transition">
-                Simpan Biodata Guru / Wali Kelas
+              <button onclick="saveAdminCredentials()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition">
+                Simpan Akun Admin
               </button>
 
-              <!-- Pengaturan Akun Login Admin -->
-              <div class="pt-4 border-t border-slate-200 space-y-3">
-                <div class="text-xs font-bold text-slate-700"><i class="fa-solid fa-user-lock text-brand-600 mr-1"></i> Akun Login Biasa (Admin)</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Username Admin</label>
-                    <input id="setAdminUser" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password Baru</label>
-                    <input id="setAdminPass" type="password" placeholder="Kosongkan jika tidak diubah" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
-                  </div>
+              <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Username Utama (Master)</label>
+                  <input id="setMasterUser" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
                 </div>
-                <button onclick="saveAdminCredentials()" class="w-full py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200 font-semibold text-xs transition">
-                  <i class="fa-solid fa-key mr-1"></i> Simpan Username &amp; Password Admin
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Password Utama Baru</label>
+                  <input id="setMasterPass" type="password" placeholder="Kosongkan jika tetap" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
+                </div>
+              </div>
+              <button onclick="saveMasterCredentials()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">
+                Simpan Akun Utama
+              </button>
+            </div>
+
+            <!-- Backup & Restore -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+              <h2 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-2">Backup, Restore & Reset Data</h2>
+              <p class="text-xs text-slate-500">Simpan cadangan seluruh data administrasi dalam format JSON agar aman dan dapat dipindahkan ke perangkat lain.</p>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="exportAllBackupJSON()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                  <i class="fa-solid fa-download mr-1"></i> Backup Data (.json)
+                </button>
+                <label class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 cursor-pointer transition">
+                  <i class="fa-solid fa-upload mr-1"></i> Restore Data (.json)
+                  <input type="file" accept=".json" onchange="importAllBackupJSON(event)" class="hidden" />
+                </label>
+                <button onclick="copyAllDataToClipboard()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                  <i class="fa-solid fa-copy mr-1"></i> Salin JSON
                 </button>
               </div>
-
-              <!-- Pengaturan Akun Login Utama (Master / Cadangan) -->
-              <div class="pt-4 border-t border-slate-200 space-y-3">
-                <div class="text-xs font-bold text-slate-700"><i class="fa-solid fa-shield-halved text-amber-600 mr-1"></i> Akun Login Utama (Master / Pemulihan)</div>
-                <p class="text-[11px] text-slate-500">Digunakan sebagai cadangan apabila lupa username atau password admin biasa.</p>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Username Utama</label>
-                    <input id="setMasterUser" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
-                  </div>
-                  <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Password Utama Baru</label>
-                    <input id="setMasterPass" type="password" placeholder="Kosongkan jika tidak diubah" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 bg-slate-50" />
-                  </div>
-                </div>
-                <button onclick="saveMasterCredentials()" class="w-full py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold text-xs transition">
-                  <i class="fa-solid fa-user-shield mr-1"></i> Simpan Akun Login Utama
+              <div class="pt-3 border-t border-slate-100">
+                <button onclick="confirmResetAllData()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
+                  <i class="fa-solid fa-rotate-left mr-1"></i> Reset Semua Data ke Awal
                 </button>
-              </div>
-
-              <!-- Reset & Backup Data 100% -->
-              <div class="pt-4 border-t border-slate-200 space-y-2.5">
-                <div class="text-xs font-bold text-slate-700"><i class="fa-solid fa-shield-halved text-brand-600 mr-1"></i> Backup & Restore Seluruh Data 100%</div>
-                <p class="text-[11px] text-slate-500">Simpan cadangan file JSON atau salin data ke clipboard agar data tidak hilang saat pindah perangkat/browser.</p>
-                <div class="flex flex-wrap gap-2">
-                  <button onclick="exportAllBackupJSON()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
-                    <i class="fa-solid fa-download mr-1"></i> Ekspor Backup JSON
-                  </button>
-                  <label class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 cursor-pointer transition">
-                    <i class="fa-solid fa-upload mr-1"></i> Impor Backup JSON
-                    <input type="file" accept=".json" onchange="importAllBackupJSON(event)" class="hidden" />
-                  </label>
-                  <button onclick="copyAllDataToClipboard()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-200 hover:bg-brand-100 transition">
-                    <i class="fa-solid fa-copy mr-1"></i> Salin Data (Clipboard)
-                  </button>
-                </div>
-                <div class="pt-2 flex items-center justify-between">
-                  <span class="text-xs text-slate-500">Ingin kembali ke data contoh awal?</span>
-                  <button onclick="confirmResetAllData()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">
-                    Reset Semua Data
-                  </button>
-                </div>
               </div>
             </div>
           </div>
@@ -1413,6 +1599,9 @@
           guruJabatan: 'Guru Mata Pelajaran / Wali Kelas',
           guruKota: 'Jakarta',
           signature: '',
+          watermarkEnabled: true,
+          watermarkOpacity: 12,
+          watermarkSize: 340,
           adminUser: 'admin',
           adminPass: 'admin123',
           masterUser: 'superadmin',
@@ -3020,46 +3209,134 @@
     }
 
     // ========== 8. LAPORAN & CETAK (A4/F4) ==========
+    function syncWatermarkControlsFromState() {
+      const s = state.settings;
+      const enabledEl = document.getElementById('lapWatermarkEnabled');
+      const opEl = document.getElementById('lapWatermarkOpacity');
+      const sizeEl = document.getElementById('lapWatermarkSize');
+      if (enabledEl) enabledEl.checked = s.watermarkEnabled !== false;
+      if (opEl) opEl.value = s.watermarkOpacity ?? 12;
+      if (sizeEl) sizeEl.value = s.watermarkSize ?? 340;
+      applyWatermarkVisuals();
+    }
+
+    function applyWatermarkVisuals() {
+      const opLabel = document.getElementById('lapWatermarkOpacityVal');
+      const sizeLabel = document.getElementById('lapWatermarkSizeVal');
+      const enabled = state.settings.watermarkEnabled !== false;
+      const opacityPct = Number(state.settings.watermarkOpacity ?? 12);
+      const sizePx = Number(state.settings.watermarkSize ?? 340);
+      const logoSrc = state.settings.logo || DEFAULT_LOGO_SVG;
+
+      document.querySelectorAll('.print-page-watermark').forEach(layer => {
+        layer.style.display = enabled ? 'flex' : 'none';
+      });
+      document.querySelectorAll('.print-page-watermark-img').forEach(img => {
+        img.src = logoSrc;
+        img.style.width = sizePx + 'px';
+        img.style.maxWidth = '85%';
+        img.style.opacity = (opacityPct / 100).toFixed(2);
+      });
+
+      if (opLabel) opLabel.textContent = opacityPct + '%';
+      if (sizeLabel) sizeLabel.textContent = sizePx + 'px';
+    }
+
+    function updateWatermarkPreview() {
+      const enabledEl = document.getElementById('lapWatermarkEnabled');
+      const opEl = document.getElementById('lapWatermarkOpacity');
+      const sizeEl = document.getElementById('lapWatermarkSize');
+      state.settings.watermarkEnabled = enabledEl ? enabledEl.checked : true;
+      state.settings.watermarkOpacity = opEl ? Number(opEl.value) : 12;
+      state.settings.watermarkSize = sizeEl ? Number(sizeEl.value) : 340;
+      saveState();
+      applyWatermarkVisuals();
+    }
+
     function updatePrintPaperSize() {
       const size = document.getElementById('lapUkuran').value;
       const orient = document.getElementById('lapOrientasi').value;
       const cssSize = size === 'F4'
         ? (orient === 'landscape' ? '330mm 215mm' : '215mm 330mm')
         : `A4 ${orient}`;
-      document.getElementById('dynamicPageSize').textContent = `@page { size: ${cssSize}; margin: 12mm; }`;
+      const marginCss = orient === 'portrait' ? '8mm' : '10mm';
+      document.getElementById('dynamicPageSize').textContent = `@page { size: ${cssSize}; margin: ${marginCss}; }`;
+
+      // Terapkan penyesuaian kelas portrait & cover pada lembar pratinjau & cetak
+      const isPortrait = orient === 'portrait';
+      document.querySelectorAll('.print-page-sheet').forEach(sheet => {
+        sheet.classList.toggle('is-portrait', isPortrait);
+        if (sheet.dataset.isCover === 'true') {
+          sheet.classList.remove('cover-a4-portrait', 'cover-f4-portrait', 'cover-a4-landscape', 'cover-f4-landscape');
+          sheet.classList.add(`cover-${size.toLowerCase()}-${orient}`);
+        }
+      });
     }
 
     function renderLaporanPreview() {
       const s = state.settings;
-      document.getElementById('kopLogoPreview').src = s.logo || DEFAULT_LOGO_SVG;
-      document.getElementById('kopLine1Preview').textContent = s.kop1;
-      document.getElementById('kopLine2Preview').textContent = s.kop2;
-      document.getElementById('kopLine3Preview').textContent = 'Tahun Pelajaran ' + s.tahun;
-      document.getElementById('kopLine4Preview').textContent = s.kop4;
-
       const tglStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-      document.getElementById('sigDatePlace').textContent = `${s.guruKota || 'Jakarta'}, ${tglStr}`;
-      document.getElementById('sigJabatanPreview').textContent = s.guruJabatan;
-      document.getElementById('sigNamaPreview').textContent = s.guruNama;
-      document.getElementById('sigNipPreview').textContent = 'NIP/NUPTK: ' + (s.guruNip || '-');
-      const sigImg = document.getElementById('sigImagePreview');
-      if (s.signature) {
-        sigImg.src = s.signature;
-        sigImg.classList.remove('hidden');
-      } else {
-        sigImg.classList.add('hidden');
-      }
-
       const jenis = document.getElementById('lapJenis').value;
       const kelasId = document.getElementById('lapKelas').value || 'ALL';
       const mapelId = document.getElementById('lapMapel').value || state.mapel[0]?.id;
-      document.getElementById('lapMapelWrap').style.display = (jenis === 'nilai' || jenis === 'presentasi') ? 'block' : 'none';
+      document.getElementById('lapMapelWrap').style.display = (jenis === 'nilai' || jenis === 'presentasi' || jenis === 'semua') ? 'block' : 'none';
 
       const kObj = state.kelas.find(x => x.id === kelasId);
       const mObj = state.mapel.find(x => x.id === mapelId);
       const body = document.getElementById('printReportBody');
+      const isPortrait = document.getElementById('lapOrientasi').value === 'portrait';
 
-      if (jenis === 'tabungan') {
+      // Tampilkan panel edit cover jika jenis laporan adalah cover atau semua
+      const coverEditor = document.getElementById('coverEditorPanel');
+      if (coverEditor) {
+        if (jenis === 'cover' || jenis === 'semua') {
+          coverEditor.classList.remove('hidden');
+          syncCoverEditorInputs();
+        } else {
+          coverEditor.classList.add('hidden');
+        }
+      }
+
+      // Helper pembungkus 1 lembar kertas A4/F4 lengkap dengan pembatas, kop, logo transparan, dan tanda tangan
+      const wrapPaperSheet = (contentHtml, pageIndex, totalPages, pageLabel) => `
+        <div class="print-page-sheet ${isPortrait ? 'is-portrait' : ''}">
+          <div class="print-page-badge no-print mb-3 flex items-center justify-between text-[11px] font-semibold text-slate-500 border-b border-dashed border-slate-300 pb-2">
+            <span><i class="fa-regular fa-file-lines mr-1.5 text-brand-600"></i>Lembar ${pageIndex} dari ${totalPages} &bull; ${pageLabel}</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${document.getElementById('lapUkuran').value} ${document.getElementById('lapOrientasi').value}</span>
+          </div>
+          <div class="print-page-watermark">
+            <img class="print-page-watermark-img object-contain" src="${s.logo || DEFAULT_LOGO_SVG}" alt="Watermark Logo Sekolah" />
+          </div>
+          <div class="relative z-10">
+            <div class="flex items-center gap-4">
+              <div class="w-20 h-20 shrink-0 flex items-center justify-center">
+                <img src="${s.logo || DEFAULT_LOGO_SVG}" alt="Logo Sekolah" class="w-full h-full object-contain" />
+              </div>
+              <div class="flex-1 text-center leading-tight">
+                <div class="text-base sm:text-lg font-extrabold tracking-wide uppercase">${s.kop1}</div>
+                <div class="text-sm sm:text-base font-bold">${s.kop2}</div>
+                <div class="text-xs sm:text-sm font-semibold">Tahun Pelajaran ${s.tahun}</div>
+                <div class="text-[11px] sm:text-xs text-slate-600">${s.kop4}</div>
+              </div>
+            </div>
+            <div class="kop-divider"></div>
+            <div>${contentHtml}</div>
+            <div class="mt-10 flex justify-end">
+              <div class="w-64 text-center text-xs leading-relaxed">
+                <div>${s.guruKota || 'Jakarta'}, ${tglStr}</div>
+                <div class="font-semibold mb-1">${s.guruJabatan}</div>
+                <div class="h-16 flex items-center justify-center my-1">
+                  ${s.signature ? `<img src="${s.signature}" alt="TTD" class="max-h-16 object-contain" />` : ''}
+                </div>
+                <div class="font-bold underline">${s.guruNama}</div>
+                <div class="text-[11px]">NIP/NUPTK: ${s.guruNip || '-'}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const buildTabunganHtml = () => {
         const list = state.siswa.filter(st => kelasId === 'ALL' ? true : st.kelasId === kelasId);
         let gMasuk = 0, gKeluar = 0, gSaldo = 0;
         const rowsHtml = list.map((st, i) => {
@@ -3078,7 +3355,7 @@
             <td class="border border-slate-500 p-1.5">${r.lastKet}</td>
           </tr>`;
         }).join('');
-        body.innerHTML = `
+        return `
           <div class="mb-3 text-xs flex flex-wrap justify-between gap-2">
             <div><strong>Laporan:</strong> Dana Tabungan Kelas (Per Siswa)</div>
             <div><strong>Kelas:</strong> ${kObj ? kObj.nama : 'Semua Kelas'}</div>
@@ -3109,10 +3386,12 @@
             </tbody>
           </table>
         `;
-      } else if (jenis === 'nilai') {
+      };
+
+      const buildNilaiHtml = () => {
         const cols = ensureDefaultGradeColumns();
         const rows = computeClassGradesWithRank(kelasId, mapelId);
-        body.innerHTML = `
+        return `
           <div class="mb-3 text-xs flex flex-wrap justify-between gap-2">
             <div><strong>Laporan:</strong> Daftar Nilai & Nilai Akhir Rapor (${mObj ? mObj.nama : '-'})</div>
             <div><strong>Kelas:</strong> ${kObj ? kObj.nama : 'Semua Kelas'} &nbsp;|&nbsp; <strong>KKM:</strong> ${s.kkm}</div>
@@ -3152,9 +3431,11 @@
             </tbody>
           </table>
         `;
-      } else if (jenis === 'presentasi') {
+      };
+
+      const buildPresentasiHtml = () => {
         const list = state.siswa.filter(st => kelasId === 'ALL' ? true : st.kelasId === kelasId);
-        body.innerHTML = `
+        return `
           <div class="mb-3 text-xs flex flex-wrap justify-between gap-2">
             <div><strong>Laporan:</strong> Penilaian Presentasi & Diskusi (${mObj ? mObj.nama : '-'})</div>
             <div><strong>Kelas:</strong> ${kObj ? kObj.nama : 'Semua Kelas'}</div>
@@ -3197,9 +3478,11 @@
             </tbody>
           </table>
         `;
-      } else if (jenis === 'absensi') {
+      };
+
+      const buildAbsensiHtml = () => {
         const list = state.siswa.filter(st => kelasId === 'ALL' ? true : st.kelasId === kelasId);
-        body.innerHTML = `
+        return `
           <div class="mb-3 text-xs"><strong>Laporan:</strong> Rekap Absensi Kehadiran &nbsp;|&nbsp; <strong>Kelas:</strong> ${kObj ? kObj.nama : 'Semua Kelas'}</div>
           <table class="w-full text-xs border-collapse border border-slate-700">
             <thead class="bg-slate-100">
@@ -3231,9 +3514,11 @@
             </tbody>
           </table>
         `;
-      } else if (jenis === 'siswa') {
+      };
+
+      const buildSiswaHtml = () => {
         const list = state.siswa.filter(st => kelasId === 'ALL' ? true : st.kelasId === kelasId);
-        body.innerHTML = `
+        return `
           <div class="mb-3 text-xs"><strong>Laporan:</strong> Data Siswa &nbsp;|&nbsp; <strong>Kelas:</strong> ${kObj ? kObj.nama : 'Semua Kelas'}</div>
           <table class="w-full text-xs border-collapse border border-slate-700">
             <thead class="bg-slate-100">
@@ -3265,10 +3550,12 @@
             </tbody>
           </table>
         `;
-      } else {
+      };
+
+      const buildKeuanganHtml = () => {
         const masuk = state.keuangan.filter(x => x.jenis === 'Pemasukan').reduce((a, b) => a + Number(b.jumlah), 0);
         const keluar = state.keuangan.filter(x => x.jenis === 'Pengeluaran').reduce((a, b) => a + Number(b.jumlah), 0);
-        body.innerHTML = `
+        return `
           <div class="mb-3 text-xs"><strong>Laporan:</strong> Rekapitulasi Keuangan & Kas Kelas</div>
           <table class="w-full text-xs border-collapse border border-slate-700">
             <thead class="bg-slate-100">
@@ -3282,14 +3569,14 @@
               </tr>
             </thead>
             <tbody>
-              ${state.keuangan.map((t, i) => `
+              ${state.keuangan.map((x, i) => `
                 <tr>
                   <td class="border border-slate-500 p-1.5 text-center">${i + 1}</td>
-                  <td class="border border-slate-500 p-1.5 text-center">${t.tanggal}</td>
-                  <td class="border border-slate-500 p-1.5 text-center">${t.jenis}</td>
-                  <td class="border border-slate-500 p-1.5 text-center">${t.kelas}</td>
-                  <td class="border border-slate-500 p-1.5">${t.keterangan}</td>
-                  <td class="border border-slate-500 p-1.5 text-right">${formatRupiah(t.jumlah)}</td>
+                  <td class="border border-slate-500 p-1.5 text-center">${x.tanggal}</td>
+                  <td class="border border-slate-500 p-1.5 text-center">${x.jenis}</td>
+                  <td class="border border-slate-500 p-1.5 text-center">${x.kelas}</td>
+                  <td class="border border-slate-500 p-1.5">${x.keterangan}</td>
+                  <td class="border border-slate-500 p-1.5 text-right">${formatRupiah(x.jumlah)}</td>
                 </tr>
               `).join('')}
               <tr class="font-bold bg-slate-100">
@@ -3300,14 +3587,162 @@
                 <td colspan="5" class="border border-slate-600 p-1.5 text-right">Total Pengeluaran:</td>
                 <td class="border border-slate-600 p-1.5 text-right">${formatRupiah(keluar)}</td>
               </tr>
-              <tr class="font-bold bg-slate-200">
+              <tr class="font-extrabold bg-slate-200">
                 <td colspan="5" class="border border-slate-600 p-1.5 text-right">Saldo Akhir:</td>
                 <td class="border border-slate-600 p-1.5 text-right">${formatRupiah(masuk - keluar)}</td>
               </tr>
             </tbody>
           </table>
         `;
+      };
+
+      const buildCoverHtml = () => {
+        const line1 = s.coverLine1 ?? 'Laporan Wali Kelas / Guru Mapel';
+        const line2 = s.coverLine2 ?? 'SMK BPS&K 2 JAKARTA';
+        const line3 = s.coverLine3 ?? ('Tahun Pelajaran ' + (s.tahun || '2026 - 2027'));
+        const covGuru = s.coverGuru ?? 'Ade Rohidi, S. Pd';
+        const covWali = s.coverWali ?? 'X TKR 3';
+        const covSekolah = s.coverSekolahBawah ?? (s.kop2 || 'SMK BPS&K 2 Jakarta');
+        const covAlamat = s.coverAlamatBawah ?? (s.kop4 || 'Jl. Bekasi Timur Raya No. 12, Jakarta Timur');
+        const coverLogoSrc = s.coverLogo || s.logo || DEFAULT_LOGO_SVG;
+        const coverLogoSize = Number(s.coverLogoSize || 200);
+        const paperSize = (document.getElementById('lapUkuran').value || 'A4').toLowerCase();
+        const paperOrient = (document.getElementById('lapOrientasi').value || 'portrait').toLowerCase();
+        const coverPaperClass = `cover-${paperSize}-${paperOrient}`;
+
+        return `
+        <div data-is-cover="true" class="print-page-sheet ${isPortrait ? 'is-portrait' : ''} ${coverPaperClass}">
+          <div class="print-page-badge no-print mb-3 flex items-center justify-between text-[11px] font-semibold text-slate-500 border-b border-dashed border-slate-300 pb-2">
+            <span><i class="fa-regular fa-file-lines mr-1.5 text-brand-600"></i>Cover Laporan</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${document.getElementById('lapUkuran').value} ${document.getElementById('lapOrientasi').value}</span>
+          </div>
+          <div class="cover-sheet-frame relative z-10">
+            <div class="space-y-2 mt-2">
+              <div class="text-xl sm:text-2xl font-extrabold tracking-wide uppercase text-slate-900">${line1}</div>
+              <div class="text-2xl sm:text-3xl font-black tracking-wider uppercase text-slate-900">${line2}</div>
+              <div class="text-base sm:text-lg font-bold text-slate-700">${line3}</div>
+            </div>
+
+            <div class="my-6 flex items-center justify-center">
+              <img id="coverCenterLogoImg" src="${coverLogoSrc}" alt="Logo Cover" class="cover-logo-img object-contain" style="width:${coverLogoSize}px !important; height:${coverLogoSize}px !important;" />
+            </div>
+
+            <div class="mb-2 text-base sm:text-lg font-semibold text-slate-900 border-t-2 border-slate-800 pt-5 w-full max-w-md">
+              <div class="space-y-1.5">
+                <div><span class="font-bold">Nama Guru :</span> ${covGuru}</div>
+                <div><span class="font-bold">Wali Kelas :</span> ${covWali}</div>
+              </div>
+              <div class="mt-5 space-y-1 text-sm sm:text-base text-slate-700">
+                <div class="font-bold uppercase">${covSekolah}</div>
+                <div class="font-normal">${covAlamat}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      };
+
+      if (jenis === 'semua') {
+        const sheets = [
+          { label: 'Daftar Nilai & Nilai Akhir Rapor', html: buildNilaiHtml() },
+          { label: 'Penilaian Presentasi & Diskusi', html: buildPresentasiHtml() },
+          { label: 'Rekap Absensi Kehadiran', html: buildAbsensiHtml() },
+          { label: 'Data Siswa', html: buildSiswaHtml() },
+          { label: 'Laporan Keuangan & Kas Kelas', html: buildKeuanganHtml() },
+          { label: 'Dana Tabungan Kelas', html: buildTabunganHtml() }
+        ];
+        body.innerHTML = buildCoverHtml() + sheets.map((sh, idx) => wrapPaperSheet(sh.html, idx + 1, sheets.length, sh.label)).join('');
+      } else if (jenis === 'cover') {
+        body.innerHTML = buildCoverHtml();
+      } else if (jenis === 'tabungan') {
+        body.innerHTML = wrapPaperSheet(buildTabunganHtml(), 1, 1, 'Dana Tabungan Kelas');
+      } else if (jenis === 'nilai') {
+        body.innerHTML = wrapPaperSheet(buildNilaiHtml(), 1, 1, 'Daftar Nilai & Nilai Akhir Rapor');
+      } else if (jenis === 'presentasi') {
+        body.innerHTML = wrapPaperSheet(buildPresentasiHtml(), 1, 1, 'Penilaian Presentasi & Diskusi');
+      } else if (jenis === 'absensi') {
+        body.innerHTML = wrapPaperSheet(buildAbsensiHtml(), 1, 1, 'Rekap Absensi Kehadiran');
+      } else if (jenis === 'siswa') {
+        body.innerHTML = wrapPaperSheet(buildSiswaHtml(), 1, 1, 'Data Siswa');
+      } else {
+        body.innerHTML = wrapPaperSheet(buildKeuanganHtml(), 1, 1, 'Laporan Keuangan & Kas Kelas');
       }
+
+      syncWatermarkControlsFromState();
+    }
+
+    function syncCoverEditorInputs() {
+      const s = state.settings;
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = val;
+      };
+      setVal('covLine1', s.coverLine1 ?? 'Laporan Wali Kelas / Guru Mapel');
+      setVal('covLine2', s.coverLine2 ?? 'SMK BPS&K 2 JAKARTA');
+      setVal('covLine3', s.coverLine3 ?? ('Tahun Pelajaran ' + (s.tahun || '2026 - 2027')));
+      setVal('covGuru', s.coverGuru ?? 'Ade Rohidi, S. Pd');
+      setVal('covWali', s.coverWali ?? 'X TKR 3');
+      setVal('covSekolahBawah', s.coverSekolahBawah ?? (s.kop2 || 'SMK BPS&K 2 Jakarta'));
+      setVal('covAlamatBawah', s.coverAlamatBawah ?? (s.kop4 || 'Jl. Bekasi Timur Raya No. 12, Jakarta Timur'));
+      const sizeVal = Number(s.coverLogoSize || 200);
+      setVal('covLogoSize', sizeVal);
+      const sizeLabel = document.getElementById('covLogoSizeVal');
+      if (sizeLabel) sizeLabel.textContent = sizeVal + 'px';
+    }
+
+    function updateCoverLogoSize(val) {
+      const size = Number(val) || 200;
+      state.settings.coverLogoSize = size;
+      saveState();
+      const sizeLabel = document.getElementById('covLogoSizeVal');
+      if (sizeLabel) sizeLabel.textContent = size + 'px';
+      const img = document.getElementById('coverCenterLogoImg');
+      if (img) {
+        img.style.setProperty('width', size + 'px', 'important');
+        img.style.setProperty('height', size + 'px', 'important');
+      }
+    }
+
+    function uploadCoverLogo(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => {
+        state.settings.coverLogo = evt.target.result;
+        saveState();
+        renderLaporanPreview();
+        showToast('Logo cover laporan berhasil diganti');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function resetCoverLogo() {
+      delete state.settings.coverLogo;
+      saveState();
+      renderLaporanPreview();
+      showToast('Logo cover dikembalikan ke logo sekolah');
+    }
+
+    function updateCoverField(key, value) {
+      state.settings[key] = value;
+      saveState();
+      renderLaporanPreview();
+    }
+
+    function resetCoverFields() {
+      delete state.settings.coverLine1;
+      delete state.settings.coverLine2;
+      delete state.settings.coverLine3;
+      delete state.settings.coverGuru;
+      delete state.settings.coverWali;
+      delete state.settings.coverSekolahBawah;
+      delete state.settings.coverAlamatBawah;
+      delete state.settings.coverLogo;
+      delete state.settings.coverLogoSize;
+      saveState();
+      renderLaporanPreview();
+      showToast('Teks cover dikembalikan ke default');
     }
 
     let isLaporanEditable = false;
@@ -3455,12 +3890,15 @@
     // Canvas drawing logic
     let isDrawing = false;
     const sigCanvas = document.getElementById('sigCanvas');
-    const sigCtx = sigCanvas.getContext('2d');
-    sigCtx.lineWidth = 2.5;
-    sigCtx.lineCap = 'round';
-    sigCtx.strokeStyle = '#0f172a';
+    const sigCtx = sigCanvas ? sigCanvas.getContext('2d') : null;
+    if (sigCtx) {
+      sigCtx.lineWidth = 2.5;
+      sigCtx.lineCap = 'round';
+      sigCtx.strokeStyle = '#0f172a';
+    }
 
     function getCanvasPos(e) {
+      if (!sigCanvas) return { x: 0, y: 0 };
       const rect = sigCanvas.getBoundingClientRect();
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -3471,6 +3909,7 @@
     }
 
     function startDraw(e) {
+      if (!sigCtx) return;
       e.preventDefault();
       isDrawing = true;
       const pos = getCanvasPos(e);
@@ -3478,7 +3917,7 @@
       sigCtx.moveTo(pos.x, pos.y);
     }
     function draw(e) {
-      if (!isDrawing) return;
+      if (!isDrawing || !sigCtx) return;
       e.preventDefault();
       const pos = getCanvasPos(e);
       sigCtx.lineTo(pos.x, pos.y);
@@ -3486,18 +3925,22 @@
     }
     function endDraw() { isDrawing = false; }
 
-    sigCanvas.addEventListener('mousedown', startDraw);
-    sigCanvas.addEventListener('mousemove', draw);
-    window.addEventListener('mouseup', endDraw);
-    sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
-    sigCanvas.addEventListener('touchmove', draw, { passive: false });
-    window.addEventListener('touchend', endDraw);
+    if (sigCanvas) {
+      sigCanvas.addEventListener('mousedown', startDraw);
+      sigCanvas.addEventListener('mousemove', draw);
+      window.addEventListener('mouseup', endDraw);
+      sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
+      sigCanvas.addEventListener('touchmove', draw, { passive: false });
+      window.addEventListener('touchend', endDraw);
+    }
 
     function clearSignatureCanvas() {
+      if (!sigCtx || !sigCanvas) return;
       sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
     }
 
     function saveSignatureFromCanvas() {
+      if (!sigCanvas) return;
       state.settings.signature = sigCanvas.toDataURL('image/png');
       saveState();
       loadSettingsForm();
